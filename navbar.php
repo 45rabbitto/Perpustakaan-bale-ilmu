@@ -1,4 +1,8 @@
 <?php
+
+require 'auth.php';
+require 'config.php';
+
 $halaman = basename($_SERVER['PHP_SELF']);
 $menu = [
     'index.php' => 'Beranda',

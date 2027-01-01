@@ -1,5 +1,4 @@
 <?php
-// File ini di-include di semua halaman yang butuh login
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

@@ -5,7 +5,6 @@ require 'config.php';
 $pesan = '';
 $tipe_pesan = '';
 
-// ==================== HAPUS MASSAL ====================
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus_massal'])) {
     $barcodes = $_POST['pilih'] ?? [];
     if (empty($barcodes)) {
@@ -30,7 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus_massal'])) {
     }
 }
 
-// ==================== HAPUS SATU ====================
 if (isset($_GET['hapus'])) {
     $barcode = $_GET['hapus'];
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM peminjaman WHERE barcode_buku=? AND status='DIPINJAM'");
@@ -45,7 +43,6 @@ if (isset($_GET['hapus'])) {
     }
 }
 
-// ==================== SIMPAN ====================
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan'])) {
     $barcode_lama = $_POST['barcode_lama'] ?? '';
     $judul = trim($_POST['judul'] ?? '');
@@ -77,7 +74,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan'])) {
     }
 }
 
-// ==================== DATA EDIT & PENCARIAN ====================
 $edit = null;
 if (isset($_GET['edit'])) {
     $stmt = $pdo->prepare("SELECT * FROM buku WHERE barcode=?");
@@ -94,7 +90,6 @@ if ($cari) {
 }
 $buku = $stmt->fetchAll();
 
-// Pastikan daftar kategori tersedia
 if (!isset($DAFTAR_KATEGORI)) {
     $DAFTAR_KATEGORI = [
         'Fiksi', 'Non-Fiksi', 'Novel', 'Cerpen', 'Puisi',

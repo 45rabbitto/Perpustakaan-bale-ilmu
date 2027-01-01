@@ -1,8 +1,4 @@
 <?php
-/**
- * Generator barcode Code128 — pure PHP, tanpa library eksternal
- * Menghasilkan PNG dengan kode batang + teks
- */
 class Barcode {
 
     private static $patterns = [

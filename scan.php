@@ -1,4 +1,7 @@
 <?php
+require 'auth.php';
+require 'config.php';
+
 $target = $_GET['target'] ?? 'pinjam';
 $judul = $target === 'kembali' ? 'Pengembalian Buku' : 'Peminjaman Buku';
 $kembali_url = $target === 'kembali' ? 'kembali.php' : 'pinjam.php';

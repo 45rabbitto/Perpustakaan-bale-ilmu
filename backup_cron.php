@@ -15,7 +15,7 @@ $cmd = "\"$mysqldump\" -h $DB_HOST -u $DB_USER " . ($DB_PASS ? "-p$DB_PASS " : '
      . "$DB_NAME > \"$filepath\" 2>&1";
 exec($cmd, $output, $return);
 
-// Hapus backup otomatis >30 hari
+// Hapus backup otomatis 
 foreach (glob($folder . '/auto_backup_*.sql') as $f) {
     if (filemtime($f) < time() - 30 * 86400) unlink($f);
 }
