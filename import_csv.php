@@ -1,6 +1,7 @@
 <?php
 require 'auth.php';
 require 'config.php';
+cek_csrf();
 
 $pesan = '';
 $tipe = '';
@@ -8,9 +9,13 @@ $tipe = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_csv'])) {
     $file = $_FILES['file_csv']['tmp_name'];
     $ext = strtolower(pathinfo($_FILES['file_csv']['name'], PATHINFO_EXTENSION));
+    $ukuran = $_FILES['file_csv']['size'];
 
     if ($ext !== 'csv') {
         $pesan = "File harus berformat CSV.";
+        $tipe = 'error';
+    } elseif ($ukuran > 10 * 1024 * 1024) {
+        $pesan = "Ukuran file maksimal 2MB.";
         $tipe = 'error';
     } elseif (!is_uploaded_file($file)) {
         $pesan = "Upload gagal.";
@@ -30,41 +35,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_csv'])) {
             rewind($handle);
             $delimiter = (strpos($firstLine, ';') !== false) ? ';' : ',';
 
-            // Skip header jika ada
+            // Baca header
             $header = fgetcsv($handle, 0, $delimiter);
-            $mulaiData = true;
+            $headerDikenali = false;
             if ($header && stripos($header[0] ?? '', 'judul') !== false) {
-                $mulaiData = false; // header dikenali, skip
+                $headerDikenali = true;
             }
-            if (!$mulaiData) rewind($handle); // sudah di posisi awal data
-
-            // Jika header dikenali, posisi sudah benar setelah fgetcsv
-            // Jika tidak, rewind dan baca ulang dari awal
-            if ($mulaiData) {
+            if (!$headerDikenali) {
                 rewind($handle);
-                fgetcsv($handle, 0, $delimiter); // skip baris header
             }
+
+            // Helper: konversi encoding jika perlu
+            $konversi = function($str) {
+                if ($str === null) return '';
+                $str = trim($str);
+                // Jika bukan UTF-8 valid, coba convert dari Windows-1252
+                if (!mb_check_encoding($str, 'UTF-8')) {
+                    $str = mb_convert_encoding($str, 'UTF-8', 'Windows-1252');
+                }
+                return $str;
+            };
 
             while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
                 $baris++;
-                if (count($row) < 1) { $gagal++; continue; }
 
-                $judul = trim($row[0] ?? '');
-                $pengarang = trim($row[1] ?? '');
-                $penerbit = trim($row[2] ?? '');
-                $tahun = trim($row[3] ?? '');
-                $kategori = trim($row[4] ?? '');
+                // Skip baris kosong
+                if (count($row) === 1 && trim($row[0] ?? '') === '') {
+                    continue;
+                }
+
+                $judul = $konversi($row[0] ?? '');
+                $pengarang = $konversi($row[1] ?? '');
+                $penerbit = $konversi($row[2] ?? '');
+                $tahun = $konversi($row[3] ?? '');
+                $kategori = $konversi($row[4] ?? '');
                 $stok = (int)($row[5] ?? 1);
 
                 if (!$judul) { $gagal++; continue; }
                 if ($stok < 1) $stok = 1;
 
+                // Validasi tahun jika diisi
+                if ($tahun !== '' && (!is_numeric($tahun) || (int)$tahun < 1000 || (int)$tahun > 2100)) {
+                    $tahun = '';
+                }
+
                 try {
                     $barcode = buat_barcode_otomatis();
                     $stmt = $pdo->prepare("INSERT INTO buku (barcode, judul, pengarang, penerbit, tahun, kategori, stok, tersedia, tanggal_masuk) VALUES (?,?,?,?,?,?,?,?,?)");
                     $stmt->execute([
-                        $barcode, $judul, $pengarang, $penerbit,
-                        $tahun ?: null, $kategori, $stok, $stok, date('Y-m-d')
+                        $barcode,
+                        $judul,
+                        $pengarang ?: null,
+                        $penerbit ?: null,
+                        $tahun !== '' ? (int)$tahun : null,
+                        $kategori ?: null,
+                        $stok,
+                        $stok,
+                        date('Y-m-d')
                     ]);
                     generate_barcode_png($barcode, __DIR__ . "/barcodes/$barcode.png");
                     $berhasil++;
@@ -82,6 +109,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_csv'])) {
         }
     }
 }
+
+$DAFTAR_KATEGORI = $DAFTAR_KATEGORI ?? [
+    'Fiksi', 'Non-Fiksi', 'Novel', 'Cerpen', 'Puisi',
+    'Agama', 'Pelajaran', 'Sejarah', 'Biografi',
+    'Anak-Anak', 'Komik', 'Referensi', 'Lainnya'
+];
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -113,10 +146,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_csv'])) {
         <p style="margin-top:0;">
             Format CSV: <code>judul,pengarang,penerbit,tahun,kategori,stok</code><br>
             Baris pertama boleh header, boleh langsung data. Barcode dibuat otomatis.
-            Delimiter koma atau titik koma didukung.
+            Delimiter koma atau titik koma didukung. Ukuran file maksimal 2MB.
         </p>
 
         <form method="POST" enctype="multipart/form-data">
+            <?= csrf_field() ?>
             <div class="form-row">
                 <label>File CSV *</label>
                 <input type="file" name="file_csv" accept=".csv" required>
@@ -134,6 +168,13 @@ Laskar Pelangi,Andrea Hirata,Bentang,2005,Novel,3
 Bumi Manusia,Pramoedya Ananta Toer,Hasta Mitra,1980,Novel,2
 Cantik Itu Luka,Eka Kurniawan,Grasindo,2002,Novel,1
 Matematika Kelas 7,Kemendikbud,Kemendikbud,2020,Pelajaran,10</pre>
+        </details>
+
+        <details style="margin-top:10px;">
+            <summary style="cursor:pointer; font-weight:600; color:#2563eb;">Kategori yang disarankan</summary>
+            <p style="margin:10px 0 0; font-size:0.9rem;">
+                <?= implode(', ', $DAFTAR_KATEGORI) ?>
+            </p>
         </details>
     </div>
 

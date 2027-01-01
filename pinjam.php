@@ -1,6 +1,7 @@
 <?php
 require 'auth.php';
 require 'config.php';
+cek_csrf();
 
 $pesan = ''; $tipe = '';
 $auto_barcode = $_GET['barcode'] ?? '';
@@ -43,16 +44,16 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> Peminjaman Buku</title>
+<title>Peminjaman Buku</title>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <header>
-    <h1>PERPUSTAKAAN BALE ILMU</h1>
+    <h1>Perpustakaan Bale Ilmu</h1>
     <div class="user-info">
         <?= htmlspecialchars($user['nama_lengkap'] ?? $user['username']) ?>
         (<?= $user['role'] ?>)
-        <a href="logout.php" onclick="return confirm('Yakin keluar?')">Logout</a>
+        <a href="logout.php" class="logout" onclick="return confirm('Yakin keluar?')">Logout</a>
     </div>
 </header>
 <?php include 'navbar.php'; ?>
@@ -64,12 +65,13 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
 
     <h2>Peminjaman Buku</h2>
     <form method="POST" class="form-box">
+        <?= csrf_field() ?>
         <div class="form-row">
             <label>Barcode Buku *</label>
             <input type="text" name="barcode" id="barcode" required autofocus
                    value="<?= htmlspecialchars($auto_barcode) ?>"
                    placeholder="Scan pakai HP atau ketik manual...">
-            <a href="scan.php?target=pinjam" class="btn btn-info"> Scan HP</a>
+            <a href="scan.php?target=pinjam" class="btn btn-info">Scan HP</a>
         </div>
         <div class="form-row">
             <label>Nama Peminjam *</label>
@@ -82,12 +84,12 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
         <div class="form-row">
             <label></label>
             <div>
-                <button type="submit" class="btn btn-success btn-lg">PROSES PEMINJAMAN</button>
+                <button type="submit" class="btn btn-success btn-lg">Proses Peminjaman</button>
                 <button type="reset" class="btn btn-warning">Bersihkan</button>
             </div>
         </div>
         <p style="font-style:italic; color:#64748b; margin-top:10px;">
-            *Lama pinjam: <?= $LAMA_PINJAM ?> hari.Denda: <?= rupiah($DENDA_PER_HARI) ?>/hari
+            Lama pinjam: <?= $LAMA_PINJAM ?> hari | Denda: <?= rupiah($DENDA_PER_HARI) ?>/hari
         </p>
     </form>
 
@@ -106,7 +108,7 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
             if ($hari_ini > $dl) {
                 $status = "Telat " . (int)$dl->diff($hari_ini)->days . " hari";
             } else {
-                $status = "OK". (int)$hari_ini->diff($dl)->days . " hari lagi";
+                $status = (int)$hari_ini->diff($dl)->days . " hari lagi";
             }
         ?>
             <tr>
@@ -120,7 +122,7 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
             </tr>
         <?php endforeach; ?>
         <?php if (empty($rows)): ?>
-            <tr><td colspan="7" class="text-center"> Tidak ada peminjaman aktif</td></tr>
+            <tr><td colspan="7" class="text-center">Tidak ada peminjaman aktif</td></tr>
         <?php endif; ?>
         </tbody>
     </table>

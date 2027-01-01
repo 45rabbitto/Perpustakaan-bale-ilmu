@@ -1,6 +1,7 @@
 <?php
 require 'auth.php';
 require 'config.php';
+cek_csrf();
 
 $pesan = ''; $tipe = '';
 $auto_barcode = $_GET['barcode'] ?? '';
@@ -55,11 +56,11 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
 </head>
 <body>
 <header>
-    <h1>PERPUSTAKAAN BALE ILMU</h1>
+    <h1>Perpustakaan Bale Ilmu</h1>
     <div class="user-info">
         <?= htmlspecialchars($user['nama_lengkap'] ?? $user['username']) ?>
         (<?= $user['role'] ?>)
-        <a href="logout.php" onclick="return confirm('Yakin keluar?')">Logout</a>
+        <a href="logout.php" class="logout" onclick="return confirm('Yakin keluar?')">Logout</a>
     </div>
 </header>
 <?php include 'navbar.php'; ?>
@@ -71,6 +72,7 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
 
     <h2>Pengembalian Buku</h2>
     <form method="POST" class="form-box">
+        <?= csrf_field() ?>
         <div class="form-row">
             <label>Barcode Buku *</label>
             <input type="text" name="barcode" required autofocus
@@ -111,8 +113,9 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
                 <td><?= $status ?></td>
                 <td>
                     <form method="POST" style="display:inline;">
+                        <?= csrf_field() ?>
                         <input type="hidden" name="barcode" value="<?= htmlspecialchars($r['barcode_buku']) ?>">
-                        <button type="submit" class="btn btn-success"
+                        <button type="submit" class="btn btn-success btn-sm"
                                 onclick="return confirm('Kembalikan buku ini?')">Kembalikan</button>
                     </form>
                 </td>

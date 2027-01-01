@@ -1,10 +1,12 @@
 <?php
 require 'auth.php';
 require 'config.php';
+cek_csrf(); // Validasi CSRF untuk semua POST
 
 $pesan = '';
 $tipe_pesan = '';
 
+// Hapus massal
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus_massal'])) {
     $barcodes = $_POST['pilih'] ?? [];
     if (empty($barcodes)) {
@@ -29,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus_massal'])) {
     }
 }
 
+// Hapus satu
 if (isset($_GET['hapus'])) {
     $barcode = $_GET['hapus'];
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM peminjaman WHERE barcode_buku=? AND status='DIPINJAM'");
@@ -43,6 +46,7 @@ if (isset($_GET['hapus'])) {
     }
 }
 
+// Simpan
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan'])) {
     $barcode_lama = $_POST['barcode_lama'] ?? '';
     $judul = trim($_POST['judul'] ?? '');
@@ -74,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan'])) {
     }
 }
 
+// Data edit
 $edit = null;
 if (isset($_GET['edit'])) {
     $stmt = $pdo->prepare("SELECT * FROM buku WHERE barcode=?");
@@ -81,6 +86,7 @@ if (isset($_GET['edit'])) {
     $edit = $stmt->fetch();
 }
 
+// Pencarian
 $cari = $_GET['cari'] ?? '';
 if ($cari) {
     $stmt = $pdo->prepare("SELECT * FROM buku WHERE judul LIKE ? OR pengarang LIKE ? OR kategori LIKE ? ORDER BY judul");
@@ -127,7 +133,7 @@ if (!isset($DAFTAR_KATEGORI)) {
 </head>
 <body>
 <header>
-    <h1>PERPUSTAKAAN BALE ILMU</h1>
+    <h1>Perpustakaan Bale Ilmu</h1>
     <div class="user-info">
         <?= htmlspecialchars($user['nama_lengkap'] ?? $user['username']) ?>
         (<?= $user['role'] ?>)
@@ -141,10 +147,9 @@ if (!isset($DAFTAR_KATEGORI)) {
         <div class="alert alert-<?= $tipe_pesan ?>"><?= $pesan ?></div>
     <?php endif; ?>
 
-    <a href="import_csv.php" class="btn btn-info">Import CSV</a>
-    
     <h2><?= $edit ? 'Edit Buku' : 'Tambah Buku' ?></h2>
     <form method="POST" class="form-box">
+        <?= csrf_field() ?>
         <input type="hidden" name="barcode_lama" value="<?= htmlspecialchars($edit['barcode'] ?? '') ?>">
         <input type="hidden" name="simpan" value="1">
         <div class="form-row">
@@ -199,6 +204,7 @@ if (!isset($DAFTAR_KATEGORI)) {
     </div>
 
     <form method="POST" id="form-massal">
+        <?= csrf_field() ?>
         <div class="aksi-massal">
             <span class="info-pilih" id="info-pilih">0 buku dipilih</span>
             <button type="submit" name="cetak_massal" value="1"

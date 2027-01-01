@@ -1,6 +1,8 @@
 <?php
 require 'auth.php';
 require 'config.php';
+cek_csrf();
+
 
 // Hanya admin yang boleh akses
 if ($user['role'] !== 'admin') {
