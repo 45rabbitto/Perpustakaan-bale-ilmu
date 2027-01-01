@@ -92,17 +92,7 @@ usort($daftar, fn($a, $b) => strcmp($b['nama'], $a['nama']));
         <a href="logout.php" class="logout" onclick="return confirm('Yakin keluar?')">Logout</a>
     </div>
 </header>
-<nav>
-    <a href="index.php">Beranda</a>
-    <a href="buku.php">Data Buku</a>
-    <a href="pinjam.php">Peminjaman</a>
-    <a href="kembali.php">Pengembalian</a>
-    <a href="laporan.php">Laporan</a>
-    <a href="backup.php" class="active">Backup</a>
-    <?php if ($user['role'] === 'admin'): ?>
-        <a href="users.php">Users</a>
-    <?php endif; ?>
-</nav>
+<?php include 'navbar.php'; ?>
 
 <main>
     <?php if ($pesan): ?>

@@ -1,121 +1,204 @@
 <?php
 $target = $_GET['target'] ?? 'pinjam';
+$judul = $target === 'kembali' ? 'Pengembalian Buku' : 'Peminjaman Buku';
+$kembali_url = $target === 'kembali' ? 'kembali.php' : 'pinjam.php';
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scanner Barcode</title>
+<title>Scanner Barcode - Perpustakaan Bale Ilmu</title>
+<link rel="stylesheet" href="assets/style.css">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-    body {
-        font-family: 'Segoe UI', Arial, sans-serif;
-        background: #f8fafc;
-        margin: 0;
-        color: #1e293b;
-    }
-    header {
-        background: linear-gradient(135deg, #1e3a8a, #2563eb);
-        color: white;
-        padding: 18px 24px;
-    }
-    header h1 {
-        margin: 0;
-        font-size: 1.3rem;
-    }
-    main {
-        padding: 24px;
-        max-width: 600px;
+    .scan-wrapper {
+        max-width: 520px;
         margin: 0 auto;
     }
-    .info {
-        background: #dbeafe;
-        color: #1e40af;
-        padding: 14px 18px;
-        border-radius: 8px;
-        border-left: 4px solid #2563eb;
+    .scan-header {
+        text-align: center;
         margin-bottom: 20px;
-        font-size: 0.95rem;
+    }
+    .scan-header h2 {
+        margin: 0 0 6px;
+        font-size: 1.2rem;
+        color: var(--text);
+    }
+    .scan-header p {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        margin: 0;
+    }
+    .scan-frame {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 16px;
     }
     #reader {
         width: 100%;
-        background: white;
-        border-radius: 12px;
+        border-radius: var(--radius-sm);
         overflow: hidden;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        background: #000;
     }
-    .hasil {
-        background: #16a34a;
-        color: white;
+    #reader video {
+        border-radius: var(--radius-sm) !important;
+    }
+    #reader button {
+        background: var(--primary) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: var(--radius-sm) !important;
+        padding: 10px 20px !important;
+        font-family: inherit !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        font-size: 0.9rem !important;
+        margin: 8px !important;
+    }
+    #reader button:hover {
+        background: var(--primary-dark) !important;
+    }
+    #reader select {
+        padding: 8px 12px !important;
+        border-radius: var(--radius-sm) !important;
+        border: 1px solid var(--border) !important;
+        font-family: inherit !important;
+        margin: 8px !important;
+    }
+    #reader a {
+        color: var(--primary) !important;
+        text-decoration: none !important;
+        font-weight: 600 !important;
+        margin: 8px !important;
+    }
+    .status-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
         padding: 16px;
-        border-radius: 8px;
         text-align: center;
-        font-size: 1.1rem;
-        font-weight: bold;
-        margin-top: 20px;
-        display: none;
+        margin-bottom: 14px;
+        transition: all 0.2s;
     }
-    .btn-kembali {
-        display: inline-block;
-        margin-top: 16px;
-        padding: 10px 20px;
-        background: #64748b;
-        color: white;
-        text-decoration: none;
-        border-radius: 8px;
+    .status-box.waiting {
+        border-color: var(--border);
+    }
+    .status-box.success {
+        background: var(--success-soft);
+        border-color: #cfe7d8;
+        color: #2c6e4a;
+    }
+    .status-box .status-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
         font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .status-box .status-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        font-family: 'Consolas', monospace;
+    }
+    .status-box.waiting .status-value {
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+    .action-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+    .action-row .btn {
+        flex: 1;
+        justify-content: center;
+    }
+    .tips {
+        background: var(--primary-soft);
+        border: 1px solid #d6dcfb;
+        color: var(--primary-dark);
+        padding: 12px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 0.82rem;
+        margin-top: 14px;
+        line-height: 1.5;
     }
 </style>
 </head>
 <body>
 <header>
-    <h1>Scanner Barcode</h1>
+    <h1>Perpustakaan Bale Ilmu</h1>
+    <div class="user-info">
+        Scanner Barcode
+    </div>
 </header>
+<?php include 'navbar.php'; ?>
 
 <main>
-    <div class="info">
-        Arahkan kamera ke barcode buku. Hasil scan akan otomatis masuk ke form
-        <?= $target === 'kembali' ? 'pengembalian' : 'peminjaman' ?>.
+    <div class="scan-wrapper">
+        <div class="scan-header">
+            <h2>Scan Barcode</h2>
+            <p>Arahkan kamera ke barcode buku untuk <?= strtolower($judul) ?></p>
+        </div>
+
+        <div class="scan-frame">
+            <div id="reader"></div>
+        </div>
+
+        <div class="status-box waiting" id="status-box">
+            <div class="status-label">Status</div>
+            <div class="status-value" id="status-value">Menunggu scan...</div>
+        </div>
+
+        <div class="action-row">
+            <a href="<?= $kembali_url ?>" class="btn btn-warning">Kembali ke Form</a>
+        </div>
+
+        <div class="tips">
+            <strong>Tips agar cepat terbaca:</strong>
+            dekatkan kamera ke barcode, pastikan cahaya cukup, dan barcode berada di dalam kotak panduan. Jika sulit terbaca, cetak ulang label lebih besar.
+        </div>
     </div>
-
-    <div id="reader"></div>
-    <div id="hasil" class="hasil"></div>
-
-    <a href="<?= $target === 'kembali' ? 'kembali.php' : 'pinjam.php' ?>" class="btn-kembali">
-        Kembali ke Form
-    </a>
 </main>
 
 <script>
 const target = "<?= htmlspecialchars($target) ?>";
+const kembaliUrl = "<?= $kembali_url ?>";
 let sudahScan = false;
 
 function onScanSuccess(decodedText) {
     if (sudahScan) return;
     sudahScan = true;
 
-    const hasil = document.getElementById('hasil');
-    hasil.style.display = 'block';
-    hasil.textContent = 'Terbaca: ' + decodedText;
+    // Ubah tampilan status
+    const box = document.getElementById('status-box');
+    box.classList.remove('waiting');
+    box.classList.add('success');
+    document.getElementById('status-value').textContent = decodedText;
 
+    // Hentikan scanner
+    scanner.clear().catch(() => {});
+
+    // Redirect ke form
     setTimeout(() => {
-        if (target === 'kembali') {
-            window.location.href = 'kembali.php?barcode=' + encodeURIComponent(decodedText);
-        } else {
-            window.location.href = 'pinjam.php?barcode=' + encodeURIComponent(decodedText);
-        }
-    }, 1200);
+        window.location.href = kembaliUrl + '?barcode=' + encodeURIComponent(decodedText);
+    }, 1000);
 }
 
 function onScanError(error) {
-    // abaikan error kecil saat frame belum fokus
+    // Pesan error normal terjadi tiap frame, abaikan
 }
 
 const config = {
     fps: 10,
-    qrbox: { width: 250, height: 150 },
-    aspectRatio: 1.0
+    qrbox: { width: 280, height: 180 },
+    aspectRatio: 1.0,
+    rememberLastUsedCamera: true
 };
 
 const scanner = new Html5QrcodeScanner("reader", config, false);

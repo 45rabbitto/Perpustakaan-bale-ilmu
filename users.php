@@ -108,15 +108,7 @@ $users = $pdo->query("SELECT * FROM users ORDER BY role, username")->fetchAll();
         <a href="logout.php" onclick="return confirm('Yakin keluar?')">Logout</a>
     </div>
 </header>
-<nav>
-    <a href="index.php">Beranda</a>
-    <a href="buku.php">Data Buku</a>
-    <a href="pinjam.php">Peminjaman</a>
-    <a href="kembali.php">Pengembalian</a>
-    <a href="laporan.php">Laporan</a>
-    <a href="users.php" class="active">Users</a>
-    <a href="backup.php" class="active">Backup</a>
-</nav>
+<?php include 'navbar.php'; ?>
 
 <main>
     <?php if ($pesan): ?>

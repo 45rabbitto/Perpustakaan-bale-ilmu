@@ -62,17 +62,7 @@ $rows = $pdo->query("SELECT p.*, b.judul FROM peminjaman p
         <a href="logout.php" onclick="return confirm('Yakin keluar?')">Logout</a>
     </div>
 </header>
-<nav>
-    <a href="index.php">Beranda</a>
-    <a href="buku.php">Data Buku</a>
-    <a href="pinjam.php">Peminjaman</a>
-    <a href="kembali.php" class="active">Pengembalian</a>
-    <a href="laporan.php">Laporan</a>
-    <?php if ($user['role'] === 'admin'): ?>
-        <a href="users.php">Users</a>
-        <a href="backup.php">Backup</a>
-    <?php endif; ?>
-</nav>
+<?php include 'navbar.php'; ?>
 
 <main>
     <?php if ($pesan): ?>

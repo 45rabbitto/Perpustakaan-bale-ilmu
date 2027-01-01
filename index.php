@@ -25,18 +25,7 @@ $buku = $pdo->query("SELECT * FROM buku ORDER BY id DESC LIMIT 10")->fetchAll();
         <a href="logout.php" class="logout" onclick="return confirm('Yakin keluar?')">Logout</a>
     </div>
 </header>
-<nav>
-    <a href="index.php" class="active">Beranda</a>
-    <a href="buku.php">Data Buku</a>
-    <a href="pinjam.php">Peminjaman</a>
-    <a href="kembali.php">Pengembalian</a>
-    <a href="laporan.php">Laporan</a>
-    <?php if ($user['role'] === 'admin'): ?>
-        <a href="users.php">Users</a>
-    <?php endif; ?>
-    <a href="backup.php">Backup</a>
-
-</nav>
+<?php include 'navbar.php'; ?>
 
 <main>
     <div class="cards">

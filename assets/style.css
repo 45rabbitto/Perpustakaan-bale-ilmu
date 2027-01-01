@@ -555,6 +555,35 @@ footer {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+/* ==================== CHECKBOX TABLE ==================== */
+.kolom-pilih {
+    width: 40px;
+    text-align: center;
+}
+
+.kolom-pilih input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.aksi-massal {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.aksi-massal .info-pilih {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
 
 /* ==================== LOGOUT BUTTON ==================== */
 .user-info a.logout {
