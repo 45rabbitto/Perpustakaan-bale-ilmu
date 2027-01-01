@@ -1,0 +1,30 @@
+
+backup/
+
+*.db
+*.sqlite
+
+/*.sql
+!/database.sql
+
+barcodes/
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Log
+*.log
+
+vendor/
+node_modules/
+
+
+*.csv
